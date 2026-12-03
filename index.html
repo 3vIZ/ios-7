@@ -540,6 +540,66 @@
         .desktop-mode .hardware-home-bar { display: none; }
         .desktop-mode .retina-screen { cursor: default; }
 
+        /* iOSimulatorPlay: automatic large-screen dashboard mode */
+        .iosimulatorplay-mode .home-screen {
+            padding: 64px clamp(28px, 5vw, 88px) 0;
+        }
+        .iosimulatorplay-mode .home-screen::before {
+            content: "iOSimulatorPlay";
+            position: absolute;
+            top: 20px;
+            left: clamp(28px, 5vw, 88px);
+            z-index: 3;
+            color: rgba(255,255,255,.92);
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: .025em;
+            text-shadow: 0 1px 8px rgba(0,0,0,.22);
+            pointer-events: none;
+        }
+        .iosimulatorplay-mode .app-grid {
+            grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+            gap: clamp(24px, 3vw, 44px);
+            width: min(100%, 1180px);
+            max-width: 1180px;
+            margin: 22px auto 0;
+        }
+        .iosimulatorplay-mode .app-item { gap: 9px; }
+        .iosimulatorplay-mode .app-icon {
+            width: clamp(72px, 7vw, 96px);
+            height: clamp(72px, 7vw, 96px);
+            border-radius: 22%;
+        }
+        .iosimulatorplay-mode .app-label { font-size: 14px; }
+        .iosimulatorplay-mode .ios-dock {
+            width: min(92vw, 1080px);
+            border: 1px solid rgba(255,255,255,.24);
+            border-radius: 28px;
+            margin: 0 auto 22px;
+            padding: 16px 30px 18px;
+        }
+        .iosimulatorplay-mode .ios-dock-inner {
+            max-width: 100%;
+            grid-template-columns: repeat(6, minmax(72px, 100px));
+            gap: clamp(18px, 3vw, 42px);
+        }
+        .iosimulatorplay-mode .hardware-home-bar { display: none; }
+        .iosimulatorplay-mode .app-window {
+            position: fixed;
+            inset: 50% auto auto 50%;
+            width: min(94vw, 1480px);
+            height: min(90vh, 1040px);
+            padding-bottom: 0;
+            border-radius: 22px;
+            box-shadow: 0 28px 100px rgba(0,0,0,.48);
+            border: 1px solid rgba(255,255,255,.45);
+        }
+        .iosimulatorplay-mode .app-window.is-open {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .iosimulatorplay-mode .app-window .ios-nav-header { height: 54px; }
+        .iosimulatorplay-mode .app-window-body { min-height: 0; }
+
         /* iPad (9th generation and newer screen class): apps use the entire display */
         @media (min-width: 810px) and (min-height: 900px) {
             .app-window { padding-bottom: 0; }
@@ -1130,6 +1190,7 @@
         let installedApps = ['sketchpad']; // Default sample app on Page 2, user can install more!
         let sfutureEnabled = false;
         let desktopModeEnabled = false;
+        let simulatorPlayMode = false;
         let cylinderEffect = 'slide';
         let activeKeyboardInput = null;
         let installedTweaks = ['Cylinder'];
@@ -1482,6 +1543,28 @@
             setTimeout(() => openApp(appId), 260);
         }
 
+        function usesCenteredAppWindows() {
+            return desktopModeEnabled || simulatorPlayMode;
+        }
+
+        function updateSimulatorPlayMode() {
+            // iPad-class viewports (including 9th generation and newer) and desktop-sized screens.
+            const wideEnough = window.innerWidth >= 760;
+            const tallEnough = window.innerHeight >= 650;
+            const nextMode = wideEnough && tallEnough;
+            if (nextMode === simulatorPlayMode) return;
+            simulatorPlayMode = nextMode;
+            document.documentElement.classList.toggle('iosimulatorplay-mode', simulatorPlayMode);
+            const appWin = document.getElementById('app-window');
+            if (appWin && activeAppId) {
+                appWin.style.transition = 'transform .28s ease, width .28s ease, height .28s ease, border-radius .28s ease';
+                appWin.style.transform = simulatorPlayMode || desktopModeEnabled
+                    ? 'translate(-50%, -50%) scale(1)'
+                    : 'translate3d(0,0,0) scale(1)';
+                appWin.style.borderRadius = simulatorPlayMode || desktopModeEnabled ? '22px' : '0px';
+            }
+        }
+
         function openApp(appId, iconElement = null) {
             playUISound('open');
             if (isAnimating) return;
@@ -1532,8 +1615,8 @@
 
             appWin.style.transition = 'none';
             appWin.style.borderRadius = '28px';
-            appWin.style.transform = desktopModeEnabled
-                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
+            appWin.style.transform = usesCenteredAppWindows()
+                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
                 : `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
             appWin.style.opacity = '0.2';
             appWin.classList.add('is-open');
@@ -1548,7 +1631,7 @@
 
             requestAnimationFrame(() => {
                 appWin.style.transition = 'transform 0.52s var(--ios-spring), opacity 0.32s ease, border-radius 0.52s var(--ios-spring)';
-                appWin.style.transform = desktopModeEnabled
+                appWin.style.transform = usesCenteredAppWindows()
                     ? 'translate(-50%, -50%) scale(1, 1)'
                     : 'translate3d(0, 0, 0) scale(1, 1)';
                 appWin.style.opacity = '1';
@@ -1604,8 +1687,8 @@
             }
 
             appWin.style.transition = 'transform 0.46s var(--ios-zoom), opacity 0.34s ease, border-radius 0.46s var(--ios-zoom)';
-            appWin.style.transform = desktopModeEnabled
-                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
+            appWin.style.transform = usesCenteredAppWindows()
+                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
                 : `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
             appWin.style.opacity = '0';
             appWin.style.borderRadius = '28px';
@@ -3109,9 +3192,12 @@
             }
         });
 
+        window.addEventListener('resize', updateSimulatorPlayMode, { passive: true });
+
         window.onload = function () {
             loadStateFromLocalStorage();
             document.documentElement.classList.toggle('desktop-mode', desktopModeEnabled);
+            updateSimulatorPlayMode();
             initHomeButtonHoldPress();
             const wp = document.getElementById('ios-wallpaper');
             if (wp) wp.style.background = wallpapers[wallpaperIndex];
