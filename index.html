@@ -1286,6 +1286,16 @@
         // Catalog of real interactive apps installable via App Store
         const appStoreCatalog = [
             {
+                id: 'tattoosim',
+                name: 'Tattoo Sim',
+                developer: 'PGI GAMES',
+                category: 'Games',
+                rating: '4.9',
+                iconBg: 'from-[#252525] to-[#050505]',
+                iconHtml: '<i class="fa-solid fa-pen-nib text-white"></i>',
+                desc: 'Trace the shape you are given. Choose Easy or Hard, from simple shapes to detailed objects like a sled.'
+            },
+            {
                 id: 'flappy',
                 name: 'Flappy 7',
                 developer: 'DotGEARS',
@@ -2389,6 +2399,31 @@
                     renderSettingsView();
                     break;
 
+                case 'tattoosim':
+                    titleEl.textContent = 'Tattoo Sim';
+                    actionEl.textContent = 'New Shape';
+                    actionEl.onclick = () => tattooNewShape();
+                    bodyEl.innerHTML = `
+                        <div class="h-full min-h-full flex flex-col bg-[#f2f2f7] text-[#171717]">
+                            <div class="p-3 md:p-4 bg-white border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+                                <div><div class="font-bold text-lg">Tattoo Sim</div><div class="text-xs text-gray-500">Trace the guide as carefully as you can</div></div>
+                                <div class="flex items-center gap-2"><label class="text-xs font-semibold" for="tattoo-difficulty">Difficulty</label><select id="tattoo-difficulty" onchange="tattooNewShape()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="easy">Easy</option><option value="hard">Hard</option></select></div>
+                            </div>
+                            <div class="flex-1 min-h-0 p-3 md:p-5 flex flex-col items-center gap-3">
+                                <div class="w-full max-w-3xl flex justify-between text-sm"><span id="tattoo-shape-name" class="font-semibold">Circle</span><span id="tattoo-score" class="text-gray-500">Accuracy: —</span></div>
+                                <div class="relative flex-1 min-h-[260px] w-full max-w-3xl bg-white rounded-2xl border border-gray-200 shadow-inner overflow-hidden">
+                                    <svg id="tattoo-canvas" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" class="w-full h-full touch-none" style="min-height:260px;" onpointerdown="tattooStart(event)" onpointermove="tattooMove(event)" onpointerup="tattooEnd(event)" onpointercancel="tattooEnd(event)">
+                                        <path id="tattoo-guide" d="M300 70 C427 70 500 150 500 210 C500 310 420 350 300 350 C180 350 100 310 100 210 C100 120 180 70 300 70 Z" fill="none" stroke="#c8c8ce" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 12"/>
+                                        <path id="tattoo-user-line" d="" fill="none" stroke="#161616" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div class="w-full max-w-3xl flex items-center justify-between gap-3"><p class="text-xs text-gray-500">Follow the dotted outline with your finger or mouse.</p><button onclick="tattooClear()" class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm">Try again</button></div>
+                                <div id="tattoo-result" class="text-sm font-semibold text-[#007aff] min-h-5">Ready when you are.</div>
+                            </div>
+                        </div>`;
+                    setTimeout(tattooInit, 0);
+                    break;
+
                 case 'appstore':
                     titleEl.textContent = 'App Store';
                     actionEl.textContent = 'Page 2';
@@ -2885,6 +2920,39 @@
                 bodyEl.innerHTML = renderDetailPane();
             }
         }
+
+        // Tattoo Sim: shape tracing mini-game (local simulation only).
+        const tattooShapes = {
+            easy: [
+                {name:'Circle',d:'M300 65 C430 65 500 135 500 210 C500 295 420 355 300 355 C180 355 100 295 100 210 C100 135 170 65 300 65 Z'},
+                {name:'Star',d:'M300 45 L355 165 L485 180 L390 270 L415 390 L300 330 L185 390 L210 270 L115 180 L245 165 Z'},
+                {name:'Heart',d:'M300 360 C250 310 105 220 105 145 C105 55 225 35 300 135 C375 35 495 55 495 145 C495 220 350 310 300 360 Z'},
+                {name:'Diamond',d:'M300 45 L500 210 L300 375 L100 210 Z'}
+            ],
+            hard: [
+                {name:'Sled',d:'M115 105 L430 105 L470 145 L430 185 L145 185 L105 155 L145 125 L430 125 M150 185 L110 300 L470 300 L430 185 M90 325 C190 365 390 365 510 325 M115 300 L75 340 L90 365 L135 355 M470 300 L520 340 L505 365 L465 355 M185 105 L185 65 L390 65 L390 105 M215 65 L215 35 L360 35 L360 65'},
+                {name:'Sailing Ship',d:'M300 45 L300 290 L120 290 L175 345 L425 345 L480 290 L300 290 M285 75 L145 245 L285 245 Z M315 95 L455 245 L315 245 Z M100 370 Q300 400 500 370'},
+                {name:'Rocket',d:'M300 35 C390 105 420 200 390 290 L350 330 L250 330 L210 290 C180 200 210 105 300 35 Z M210 235 L130 290 L155 350 L245 310 M390 235 L470 290 L445 350 L355 310 M250 330 L225 385 L275 365 L300 405 L325 365 L375 385 L350 330 M270 185 A30 30 0 1 0 330 185 A30 30 0 1 0 270 185'},
+                {name:'Crown',d:'M90 330 L125 110 L235 225 L300 65 L365 225 L475 110 L510 330 Z M90 330 L510 330 L485 375 L115 375 Z M125 110 L90 70 M475 110 L510 70'}
+            ]
+        };
+        let tattooDrawing = false, tattooPoints = [], tattooShapeIndex = 0;
+        function tattooInit(){ tattooNewShape(); }
+        function tattooNewShape(){
+            const diff=document.getElementById('tattoo-difficulty')?.value || 'easy';
+            const list=tattooShapes[diff]; tattooShapeIndex=Math.floor(Math.random()*list.length);
+            const shape=list[tattooShapeIndex]; const guide=document.getElementById('tattoo-guide'); const line=document.getElementById('tattoo-user-line');
+            if(!guide||!line)return; guide.setAttribute('d',shape.d); line.setAttribute('d','');
+            const name=document.getElementById('tattoo-shape-name'); if(name)name.textContent=shape.name;
+            const score=document.getElementById('tattoo-score'); if(score)score.textContent='Accuracy: —';
+            const result=document.getElementById('tattoo-result'); if(result)result.textContent='Ready when you are.';
+            tattooPoints=[];
+        }
+        function tattooCoords(e){const svg=document.getElementById('tattoo-canvas');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+        function tattooStart(e){if(e.button!==undefined&&e.button!==0)return;tattooDrawing=true;tattooPoints=[];document.getElementById('tattoo-canvas')?.setPointerCapture?.(e.pointerId);tattooMove(e);}
+        function tattooMove(e){if(!tattooDrawing)return;const p=tattooCoords(e);tattooPoints.push([Math.max(0,Math.min(600,p.x)),Math.max(0,Math.min(420,p.y))]);const path=document.getElementById('tattoo-user-line');if(path)path.setAttribute('d',tattooPoints.map((v,i)=>(i?'L':'M')+v[0].toFixed(1)+' '+v[1].toFixed(1)).join(' '));}
+        function tattooEnd(e){if(!tattooDrawing)return;tattooDrawing=false;const guide=document.getElementById('tattoo-guide');if(!guide||tattooPoints.length<3)return;const len=guide.getTotalLength();let close=0,samples=70;for(let i=0;i<samples;i++){const q=guide.getPointAtLength(len*i/(samples-1));let best=Infinity;for(let j=0;j<tattooPoints.length;j++){const v=tattooPoints[j];const d=Math.hypot(v[0]-q.x,v[1]-q.y);if(d<best)best=d;}if(best<25)close++;}const accuracy=Math.round(close/samples*100);const score=document.getElementById('tattoo-score');if(score)score.textContent='Accuracy: '+accuracy+'%';const result=document.getElementById('tattoo-result');if(result)result.textContent=accuracy>=85?'Excellent tracing! Tattoo complete.':accuracy>=60?'Nice work! Try again to improve your accuracy.':'Keep practicing — follow the dotted guide more closely.';}
+        function tattooClear(){const line=document.getElementById('tattoo-user-line');if(line)line.setAttribute('d','');tattooPoints=[];tattooDrawing=false;const score=document.getElementById('tattoo-score');if(score)score.textContent='Accuracy: —';const result=document.getElementById('tattoo-result');if(result)result.textContent='Try again!';}
 
         /* =========================================================
            APP STORE INSTALL & MINI-APP HELPERS
