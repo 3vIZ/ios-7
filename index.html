@@ -600,6 +600,18 @@
         .iosimulatorplay-mode .app-window .ios-nav-header { height: 54px; }
         .iosimulatorplay-mode .app-window-body { min-height: 0; }
 
+        /* Explicit iPad Pro 13-inch (M2) device profile */
+        .ipad-pro-13-m2-mode .retina-screen { width: min(98vw, 1500px); height: min(96vh, 1120px); margin: auto; border-radius: 28px; }
+        .ipad-pro-13-m2-mode .home-screen { padding: 72px clamp(34px, 5vw, 100px) 0; }
+        .ipad-pro-13-m2-mode .app-grid { grid-template-columns: repeat(6, minmax(100px, 1fr)); gap: clamp(26px, 3vw, 48px); max-width: 1280px; margin: 30px auto 0; }
+        .ipad-pro-13-m2-mode .app-icon { width: clamp(76px, 6vw, 100px); height: clamp(76px, 6vw, 100px); }
+        .ipad-pro-13-m2-mode .ios-dock { width: min(90%, 1160px); margin: 0 auto 26px; padding: 18px 34px; border-radius: 30px; }
+        .ipad-pro-13-m2-mode .ios-dock-inner { display: flex; justify-content: center; align-items: center; gap: clamp(22px, 3vw, 46px); }
+        .ipad-pro-13-m2-mode .ios-dock-inner .app-item { flex: 0 0 auto; }
+        .ipad-pro-13-m2-mode .app-window { position: fixed; inset: 50% auto auto 50%; width: min(96%, 1420px); height: min(94%, 1040px); transform: translate(-50%, -50%); border-radius: 24px; padding-bottom: 0; }
+        .ipad-pro-13-m2-mode .app-window.is-open { transform: translate(-50%, -50%); }
+        .ipad-pro-13-m2-mode .hardware-home-bar { display: none; }
+
         /* iPad (9th generation and newer screen class): apps use the entire display */
         @media (min-width: 810px) and (min-height: 900px) {
             .app-window { padding-bottom: 0; }
@@ -1191,6 +1203,7 @@
         let sfutureEnabled = false;
         let desktopModeEnabled = false;
         let simulatorPlayMode = false;
+        let ipad13M2Enabled = false;
         let cylinderEffect = 'slide';
         let activeKeyboardInput = null;
         let installedTweaks = ['Cylinder'];
@@ -1368,6 +1381,8 @@
                     board2048,
                     score2048,
                     sfutureEnabled,
+                    desktopModeEnabled,
+                    ipad13M2Enabled,
                     cylinderEffect,
                     installedTweaks
                 };
@@ -1393,6 +1408,7 @@
                 if (typeof parsed.calcDisplay === 'string') calcDisplay = parsed.calcDisplay;
                 if (typeof parsed.sfutureEnabled === 'boolean') sfutureEnabled = parsed.sfutureEnabled;
                 if (typeof parsed.desktopModeEnabled === 'boolean') desktopModeEnabled = parsed.desktopModeEnabled;
+                if (typeof parsed.ipad13M2Enabled === 'boolean') ipad13M2Enabled = parsed.ipad13M2Enabled;
                 if (typeof parsed.cylinderEffect === 'string') cylinderEffect = parsed.cylinderEffect;
                 if (Array.isArray(parsed.installedTweaks)) installedTweaks = parsed.installedTweaks;
                 if (Array.isArray(parsed.savedNotes)) savedNotes = parsed.savedNotes;
@@ -1548,21 +1564,27 @@
         }
 
         function updateSimulatorPlayMode() {
-            // iPad-class viewports (including 9th generation and newer) and desktop-sized screens.
-            const wideEnough = window.innerWidth >= 760;
-            const tallEnough = window.innerHeight >= 650;
-            const nextMode = wideEnough && tallEnough;
-            if (nextMode === simulatorPlayMode) return;
-            simulatorPlayMode = nextMode;
-            document.documentElement.classList.toggle('iosimulatorplay-mode', simulatorPlayMode);
+            // Automatically select the large-screen interface, or force the 13-inch M2 profile.
+            const autoLargeScreen = window.innerWidth >= 760 && window.innerHeight >= 650;
+            simulatorPlayMode = autoLargeScreen || ipad13M2Enabled;
+            const root = document.documentElement;
+            root.classList.toggle('iosimulatorplay-mode', simulatorPlayMode);
+            root.classList.toggle('ipad-pro-13-m2-mode', ipad13M2Enabled);
+            root.classList.toggle('desktop-mode', desktopModeEnabled);
             const appWin = document.getElementById('app-window');
             if (appWin && activeAppId) {
                 appWin.style.transition = 'transform .28s ease, width .28s ease, height .28s ease, border-radius .28s ease';
-                appWin.style.transform = simulatorPlayMode || desktopModeEnabled
-                    ? 'translate(-50%, -50%) scale(1)'
-                    : 'translate3d(0,0,0) scale(1)';
-                appWin.style.borderRadius = simulatorPlayMode || desktopModeEnabled ? '22px' : '0px';
+                const centered = simulatorPlayMode || desktopModeEnabled;
+                appWin.style.transform = centered ? 'translate(-50%, -50%) scale(1)' : 'translate3d(0,0,0) scale(1)';
+                appWin.style.borderRadius = ipad13M2Enabled ? '24px' : (centered ? '22px' : '0px');
             }
+        }
+
+        function setIPad13M2(enabled) {
+            ipad13M2Enabled = !!enabled;
+            updateSimulatorPlayMode();
+            saveStateToLocalStorage();
+            renderSettingsView();
         }
 
         function openApp(appId, iconElement = null) {
@@ -2577,6 +2599,13 @@
                                 </label>
                                 <p class="px-3.5 pb-3 text-xs text-gray-500">Centered desktop-style app windows.</p>
                             </div>
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <label class="p-3.5 flex justify-between items-center cursor-pointer">
+                                    <span class="flex items-center gap-3"><i class="fa-brands fa-apple text-[#007aff] w-5"></i> iPad Pro 13-inch (M2)</span>
+                                    <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${ipad13M2Enabled ? 'checked' : ''} onchange="setIPad13M2(this.checked)">
+                                </label>
+                                <p class="px-3.5 pb-3 text-xs text-gray-500">Force the iOSimulatorPlay 13-inch iPad profile on this screen.</p>
+                            </div>
                             <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
                                 <div class="p-3.5 flex justify-between items-center cursor-pointer ${settingsView==='general' || settingsView==='main' ? 'bg-[#007aff] text-white' : 'hover:bg-gray-50'}" onclick="settingsView='general'; renderSettingsView()">
                                     <span class="flex items-center gap-3"><i class="fa-solid fa-gear w-5"></i> General</span>
@@ -2640,6 +2669,14 @@
                                 <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${desktopModeEnabled ? 'checked' : ''} onchange="setDesktopMode(this.checked)">
                             </label>
                             <p class="px-3.5 pb-3 text-xs text-gray-500">Use a centered, resizable-style desktop app window instead of the full-screen phone layout.</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <label class="p-3.5 flex justify-between items-center cursor-pointer">
+                                <span class="flex items-center gap-3"><i class="fa-brands fa-apple text-[#007aff] w-5"></i> iPad Pro 13-inch (M2)</span>
+                                <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${ipad13M2Enabled ? 'checked' : ''} onchange="setIPad13M2(this.checked)">
+                            </label>
+                            <p class="px-3.5 pb-3 text-xs text-gray-500">Force the iOSimulatorPlay 13-inch iPad profile, independently of Desktop Mode.</p>
                         </div>
 
                         <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
@@ -3196,7 +3233,6 @@
 
         window.onload = function () {
             loadStateFromLocalStorage();
-            document.documentElement.classList.toggle('desktop-mode', desktopModeEnabled);
             updateSimulatorPlayMode();
             initHomeButtonHoldPress();
             const wp = document.getElementById('ios-wallpaper');
