@@ -600,6 +600,44 @@
         .iosimulatorplay-mode .app-window .ios-nav-header { height: 54px; }
         .iosimulatorplay-mode .app-window-body { min-height: 0; }
 
+        /* iOSimulatorPlay — UI-only, full-screen classic iOS 7 CarPlay layout */
+        .iosimulatorplay-dashboard { display:none; }
+        .iosimulatorplay-mode #lock-screen,
+        .iosimulatorplay-mode #home-screen,
+        .iosimulatorplay-mode .hardware-home-bar,
+        .iosimulatorplay-mode .ios-wallpaper { display:none !important; }
+        .iosimulatorplay-mode.carplay-app-open .iosimulatorplay-dashboard { display:none !important; }
+        .iosimulatorplay-mode .app-window { z-index:1100 !important; }
+        .carplay-home-button { display:none; position:fixed; z-index:1205; top:12px; left:14px; align-items:center; gap:8px; padding:10px 16px; border:1px solid #ffffff35; border-radius:999px; color:#fff; background:#252c36; font:600 14px Arial,sans-serif; box-shadow:0 3px 14px #0008; cursor:pointer; }
+        .iosimulatorplay-mode.carplay-app-open .carplay-home-button { display:flex; }
+        .carplay-home-button:active { transform:scale(.96); background:#394452; }
+        .iosimulatorplay-mode .iosimulatorplay-dashboard {
+            position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; z-index:999; display:flex; align-items:stretch; justify-content:stretch;
+            padding:0; margin:0; color:#f5f5f7; background:#080b10; font-family:Arial,Helvetica,sans-serif; overflow:hidden;
+        }
+        .carplay-unit { width:100%; height:100%; min-height:100%; display:flex; flex-direction:column;
+            padding:0; margin:0; background:#080b10; }
+        .carplay-display { width:100%; max-width:none; height:100%; flex:1 1 auto; min-height:0; margin:0; display:flex; flex-direction:column;
+            border:0; border-radius:0; overflow:hidden; background:linear-gradient(135deg,#10151c,#07090d 70%); box-shadow:none; }
+        .carplay-status { height:clamp(42px,7vh,64px); flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+            padding:0 clamp(14px,2vw,30px); background:#090c11; border-bottom:1px solid #ffffff1a; font-size:clamp(13px,1.4vw,18px); }
+        .carplay-status-left,.carplay-status-right { display:flex; align-items:center; gap:12px; }
+        .carplay-exit { color:#fff; background:#252c36; border:1px solid #46505d; border-radius:999px; padding:8px 16px; font-size:13px; }
+        .carplay-app-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
+            gap:clamp(8px,1.8vw,24px); padding:clamp(14px,2.5vw,36px); align-items:center; }
+        .carplay-app { min-width:0; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px;
+            color:#f7f7f7; background:transparent; border:0; cursor:pointer; font-size:clamp(12px,1.4vw,18px); text-shadow:0 1px 3px #000; }
+        .carplay-app-icon { width:clamp(54px,7.5vw,104px); height:clamp(54px,7.5vw,104px); border-radius:22%; display:grid; place-items:center;
+            color:white; font-size:clamp(27px,4vw,52px); box-shadow:0 4px 10px #0008,inset 0 1px 1px #ffffff70; }
+        .carplay-app:active .carplay-app-icon { transform:scale(.94); }
+        .carplay-footer { height:clamp(48px,8vh,70px); flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:24px;
+            border-top:1px solid #ffffff18; background:#090c11; }
+        .carplay-page-dots { display:flex; gap:10px; align-items:center; }
+        .carplay-page-dot { width:8px; height:8px; border-radius:50%; background:#7c838c; border:0; padding:0; }
+        .carplay-page-dot.active { background:#fff; }
+        .carplay-arrow { color:#fff; background:transparent; border:0; font-size:24px; padding:4px 12px; }
+        @media (max-width:650px) { .carplay-unit { padding:0; } .carplay-app-grid { gap:4px; padding:8px; } .carplay-display { border-radius:0; } }
+
         /* Explicit iPad Pro 13-inch (M2) device profile */
         .ipad-pro-13-m2-mode .retina-screen { width: min(98vw, 1500px); height: min(96vh, 1120px); margin: auto; border-radius: 28px; }
         .ipad-pro-13-m2-mode .home-screen { padding: 72px clamp(34px, 5vw, 100px) 0; }
@@ -807,6 +845,11 @@
         .sfuture-panel{position:relative;width:min(620px,100%);padding:18px 20px;border-radius:24px;background:rgba(18,20,35,.88);backdrop-filter:blur(24px);color:white;box-shadow:0 10px 50px #0008}
         .custom-keyboard{position:fixed;z-index:300;left:0;right:0;bottom:0;background:rgba(232,234,239,.98);backdrop-filter:blur(18px);padding:8px 5px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0003;display:none}
         .custom-keyboard.active{display:block}
+        /* Keep the custom keyboard above iOSimulatorPlay and every app window. */
+        #spring-keyboard{z-index:1300 !important; position:fixed; left:0; right:0; bottom:0; width:100%;}
+        #spring-keyboard.active{display:block !important; visibility:visible; pointer-events:auto;}
+        .iosimulatorplay-mode #spring-keyboard{z-index:1300 !important;}
+        .iosimulatorplay-mode .carplay-home-button{z-index:1400 !important;}
         .keyboard-row{display:flex;justify-content:center;gap:5px;margin:5px auto;max-width:760px}
         .keyboard-key{flex:1;min-width:0;height:42px;border:0;border-radius:6px;background:white;color:#222;font-size:17px;box-shadow:0 1px 1px #999;touch-action:manipulation}
         .keyboard-key.action{background:#b9c0ca;font-size:14px;flex:1.5}
@@ -1115,6 +1158,35 @@
         <!-- =========================================================
              DYNAMIC APP WINDOW CONTAINER
              ========================================================= -->
+        <!-- Full-screen iOS 7 CarPlay-style UI only; no vehicle hardware controls -->
+        <section class="iosimulatorplay-dashboard" id="iosimulatorplay-dashboard" aria-label="iOSimulatorPlay dashboard">
+            <div class="carplay-unit">
+                <main class="carplay-display">
+                    <header class="carplay-status">
+                        <div class="carplay-status-left"><span id="carplay-clock">9:41</span><span>LTE</span><i class="fa-solid fa-signal"></i></div>
+                        <div class="carplay-status-right"><i class="fa-brands fa-apple"></i><span>CarPlay</span><i class="fa-solid fa-battery-three-quarters"></i><button class="carplay-exit" type="button" onclick="exitCarPlayMode()">Exit CarPlay</button></div>
+                    </header>
+                    <div class="carplay-app-grid" id="carplay-app-grid">
+                        <button class="carplay-app" onclick="openApp('phone')"><span class="carplay-app-icon" style="background:linear-gradient(#69dc83,#27b84c)"><i class="fa-solid fa-phone"></i></span><span>Phone</span></button>
+                        <button class="carplay-app" onclick="openApp('music')"><span class="carplay-app-icon" style="background:linear-gradient(#ff79b4,#d91b70)"><i class="fa-solid fa-music"></i></span><span>Music</span></button>
+                        <button class="carplay-app" onclick="openApp('maps')"><span class="carplay-app-icon" style="background:linear-gradient(#a7e66b,#55b957)"><i class="fa-solid fa-map-location-dot"></i></span><span>Maps</span></button>
+                        <button class="carplay-app" onclick="openApp('messages')"><span class="carplay-app-icon" style="background:linear-gradient(#83eaa0,#24b957)"><i class="fa-solid fa-message"></i></span><span>Messages</span></button>
+                        <button class="carplay-app" onclick="openApp('music')"><span class="carplay-app-icon" style="background:linear-gradient(#ff8caa,#df315e)"><i class="fa-solid fa-play"></i></span><span>Now Playing</span></button>
+                        <button class="carplay-app" onclick="openApp('notes')"><span class="carplay-app-icon" style="background:linear-gradient(#b8d6ff,#558de8)"><i class="fa-solid fa-book-open"></i></span><span>Notes</span></button>
+                        <button class="carplay-app" onclick="openApp('calendar')"><span class="carplay-app-icon" style="background:linear-gradient(#fff,#d9e5f4);color:#ff3b30"><i class="fa-regular fa-calendar"></i></span><span>Calendar</span></button>
+                        <button class="carplay-app" onclick="openApp('settings')"><span class="carplay-app-icon" style="background:linear-gradient(#c6cbd1,#69717c)"><i class="fa-solid fa-gear"></i></span><span>Settings</span></button>
+                    </div>
+                    <footer class="carplay-footer">
+                        <button class="carplay-arrow" type="button" onclick="carPlayBack()" aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></button>
+                        <div class="carplay-page-dots"><button class="carplay-page-dot active" onclick="carPlayBack()" aria-label="Page 1"></button><button class="carplay-page-dot" onclick="carPlayNext()" aria-label="Page 2"></button></div>
+                        <button class="carplay-arrow" type="button" onclick="carPlayNext()" aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></button>
+                    </footer>
+                </main>
+            </div>
+        </section>
+
+        <button class="carplay-home-button" id="carplay-home-button" type="button" onclick="carPlayGoHome()" aria-label="Return to iOSimulatorPlay home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+
         <div class="app-window" id="app-window">
             <div class="ios-nav-header" id="app-nav-header">
                 <span class="w-16 text-left ios-blue-btn text-sm" id="app-nav-left"></span>
@@ -1204,6 +1276,9 @@
         let desktopModeEnabled = false;
         let simulatorPlayMode = false;
         let ipad13M2Enabled = false;
+        let carplayModeEnabled = false;
+        let carplayManuallyExited = false;
+        let carPlayPage = 0;
         let cylinderEffect = 'slide';
         let activeKeyboardInput = null;
         let installedTweaks = ['Cylinder'];
@@ -1383,6 +1458,7 @@
                     sfutureEnabled,
                     desktopModeEnabled,
                     ipad13M2Enabled,
+                    carplayModeEnabled,
                     cylinderEffect,
                     installedTweaks
                 };
@@ -1409,6 +1485,7 @@
                 if (typeof parsed.sfutureEnabled === 'boolean') sfutureEnabled = parsed.sfutureEnabled;
                 if (typeof parsed.desktopModeEnabled === 'boolean') desktopModeEnabled = parsed.desktopModeEnabled;
                 if (typeof parsed.ipad13M2Enabled === 'boolean') ipad13M2Enabled = parsed.ipad13M2Enabled;
+                if (typeof parsed.carplayModeEnabled === 'boolean') carplayModeEnabled = parsed.carplayModeEnabled;
                 if (typeof parsed.cylinderEffect === 'string') cylinderEffect = parsed.cylinderEffect;
                 if (Array.isArray(parsed.installedTweaks)) installedTweaks = parsed.installedTweaks;
                 if (Array.isArray(parsed.savedNotes)) savedNotes = parsed.savedNotes;
@@ -1564,9 +1641,9 @@
         }
 
         function updateSimulatorPlayMode() {
-            // Automatically select the large-screen interface, or force the 13-inch M2 profile.
-            const autoLargeScreen = window.innerWidth >= 760 && window.innerHeight >= 650;
-            simulatorPlayMode = autoLargeScreen || ipad13M2Enabled;
+            // Large displays enter the classic CarPlay-style dashboard automatically.
+            const autoLargeScreen = window.innerWidth >= 760 && window.innerHeight >= 500;
+            simulatorPlayMode = carplayModeEnabled || (autoLargeScreen && !carplayManuallyExited);
             const root = document.documentElement;
             root.classList.toggle('iosimulatorplay-mode', simulatorPlayMode);
             root.classList.toggle('ipad-pro-13-m2-mode', ipad13M2Enabled);
@@ -1574,10 +1651,81 @@
             const appWin = document.getElementById('app-window');
             if (appWin && activeAppId) {
                 appWin.style.transition = 'transform .28s ease, width .28s ease, height .28s ease, border-radius .28s ease';
-                const centered = simulatorPlayMode || desktopModeEnabled;
+                const centered = simulatorPlayMode || desktopModeEnabled || ipad13M2Enabled;
                 appWin.style.transform = centered ? 'translate(-50%, -50%) scale(1)' : 'translate3d(0,0,0) scale(1)';
                 appWin.style.borderRadius = ipad13M2Enabled ? '24px' : (centered ? '22px' : '0px');
             }
+            updateCarPlayClock();
+        }
+
+        function setCarPlayMode(enabled) {
+            carplayModeEnabled = !!enabled;
+            if (carplayModeEnabled) carplayManuallyExited = false;
+            updateSimulatorPlayMode();
+            saveStateToLocalStorage();
+            renderSettingsView();
+        }
+
+
+        function exitCarPlayMode() {
+            carplayModeEnabled = false;
+            carplayManuallyExited = true;
+            simulatorPlayMode = false;
+            document.documentElement.classList.remove('iosimulatorplay-mode');
+            saveStateToLocalStorage();
+            if (typeof renderHomeScreen === 'function') renderHomeScreen();
+            updateSimulatorPlayMode();
+        }
+
+        function updateCarPlayClock() {
+            const el = document.getElementById('carplay-clock');
+            if (el) el.textContent = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+        }
+
+        function carPlayGoHome() {
+            // Return directly to the CarPlay-style app launcher, even if an app animation is stuck.
+            const appWin = document.getElementById('app-window');
+            if (appWin) {
+                appWin.classList.remove('is-open');
+                appWin.style.transition = '';
+                appWin.style.transform = '';
+                appWin.style.opacity = '';
+                appWin.style.borderRadius = '';
+            }
+            activeAppId = null;
+            isAnimating = false;
+            document.documentElement.classList.remove('carplay-app-open');
+            settingsView = 'main';
+            if (typeof renderHomeScreen === 'function') renderHomeScreen();
+            updateSimulatorPlayMode();
+        }
+
+        function carPlayNext() {
+            carPlayPage = 1;
+            const grid = document.getElementById('carplay-app-grid');
+            if (!grid) return;
+            grid.innerHTML = `
+                <button class="carplay-app" onclick="openApp('camera')"><span class="carplay-app-icon" style="background:linear-gradient(#aeb7c4,#535e6d)"><i class="fa-solid fa-camera"></i></span><span>Camera</span></button>
+                <button class="carplay-app" onclick="openApp('photos')"><span class="carplay-app-icon" style="background:linear-gradient(#fff,#e8edf3);color:#ff9500"><i class="fa-solid fa-images"></i></span><span>Photos</span></button>
+                <button class="carplay-app" onclick="openApp('sketchpad')"><span class="carplay-app-icon" style="background:linear-gradient(#ffd36a,#f39a28)"><i class="fa-solid fa-paintbrush"></i></span><span>Sketchpad</span></button>
+                <button class="carplay-app" onclick="openApp('settings')"><span class="carplay-app-icon" style="background:linear-gradient(#c6cbd1,#69717c)"><i class="fa-solid fa-gear"></i></span><span>Settings</span></button>`;
+            document.querySelectorAll('.carplay-page-dot').forEach((d,i)=>d.classList.toggle('active',i===1));
+        }
+
+        function carPlayBack() {
+            carPlayPage = 0;
+            const grid = document.getElementById('carplay-app-grid');
+            if (!grid) return;
+            grid.innerHTML = `
+                <button class="carplay-app" onclick="openApp('phone')"><span class="carplay-app-icon" style="background:linear-gradient(#69dc83,#27b84c)"><i class="fa-solid fa-phone"></i></span><span>Phone</span></button>
+                <button class="carplay-app" onclick="openApp('music')"><span class="carplay-app-icon" style="background:linear-gradient(#ff79b4,#d91b70)"><i class="fa-solid fa-music"></i></span><span>Music</span></button>
+                <button class="carplay-app" onclick="openApp('maps')"><span class="carplay-app-icon" style="background:linear-gradient(#a7e66b,#55b957)"><i class="fa-solid fa-map-location-dot"></i></span><span>Maps</span></button>
+                <button class="carplay-app" onclick="openApp('messages')"><span class="carplay-app-icon" style="background:linear-gradient(#83eaa0,#24b957)"><i class="fa-solid fa-message"></i></span><span>Messages</span></button>
+                <button class="carplay-app" onclick="openApp('music')"><span class="carplay-app-icon" style="background:linear-gradient(#ff8caa,#df315e)"><i class="fa-solid fa-play"></i></span><span>Now Playing</span></button>
+                <button class="carplay-app" onclick="openApp('notes')"><span class="carplay-app-icon" style="background:linear-gradient(#b8d6ff,#558de8)"><i class="fa-solid fa-book-open"></i></span><span>Notes</span></button>
+                <button class="carplay-app" onclick="openApp('calendar')"><span class="carplay-app-icon" style="background:linear-gradient(#fff,#d9e5f4);color:#ff3b30"><i class="fa-regular fa-calendar"></i></span><span>Calendar</span></button>
+                <button class="carplay-app" onclick="openApp('settings')"><span class="carplay-app-icon" style="background:linear-gradient(#c6cbd1,#69717c)"><i class="fa-solid fa-gear"></i></span><span>Settings</span></button>`;
+            document.querySelectorAll('.carplay-page-dot').forEach((d,i)=>d.classList.toggle('active',i===0));
         }
 
         function setIPad13M2(enabled) {
@@ -1592,6 +1740,7 @@
             if (isAnimating) return;
             isAnimating = true;
             activeAppId = appId;
+            if (simulatorPlayMode) document.documentElement.classList.add("carplay-app-open");
 
             const cc = document.getElementById('control-center');
             if (cc && cc.classList.contains('open')) {
@@ -1606,6 +1755,7 @@
             const screenEl = document.getElementById('retina-screen');
 
             if (!appWin || !screenEl) {
+                document.documentElement.classList.remove("carplay-app-open");
                 isAnimating = false;
                 return;
             }
@@ -1638,7 +1788,7 @@
             appWin.style.transition = 'none';
             appWin.style.borderRadius = '28px';
             appWin.style.transform = usesCenteredAppWindows()
-                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
+                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
                 : `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
             appWin.style.opacity = '0.2';
             appWin.classList.add('is-open');
@@ -1710,7 +1860,7 @@
 
             appWin.style.transition = 'transform 0.46s var(--ios-zoom), opacity 0.34s ease, border-radius 0.46s var(--ios-zoom)';
             appWin.style.transform = usesCenteredAppWindows()
-                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
+                ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`
                 : `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
             appWin.style.opacity = '0';
             appWin.style.borderRadius = '28px';
@@ -1721,6 +1871,7 @@
                 appWin.style.opacity = '';
                 appWin.style.borderRadius = '';
                 activeAppId = null;
+                document.documentElement.classList.remove("carplay-app-open");
                 settingsView = 'main';
                 isAnimating = false;
             }, 460);
@@ -2601,6 +2752,13 @@
                             </div>
                             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                                 <label class="p-3.5 flex justify-between items-center cursor-pointer">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-car text-[#007aff] w-5"></i> iOSimulatorPlay (CarPlay)</span>
+                                    <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${carplayModeEnabled ? 'checked' : ''} onchange="setCarPlayMode(this.checked)">
+                                </label>
+                                <p class="px-3.5 pb-3 text-xs text-gray-500">Show the full-screen iOS 7 CarPlay-style interface. Use Exit CarPlay to return to the regular simulator.</p>
+                            </div>
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <label class="p-3.5 flex justify-between items-center cursor-pointer">
                                     <span class="flex items-center gap-3"><i class="fa-brands fa-apple text-[#007aff] w-5"></i> iPad Pro 13-inch (M2)</span>
                                     <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${ipad13M2Enabled ? 'checked' : ''} onchange="setIPad13M2(this.checked)">
                                 </label>
@@ -2669,6 +2827,14 @@
                                 <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${desktopModeEnabled ? 'checked' : ''} onchange="setDesktopMode(this.checked)">
                             </label>
                             <p class="px-3.5 pb-3 text-xs text-gray-500">Use a centered, resizable-style desktop app window instead of the full-screen phone layout.</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <label class="p-3.5 flex justify-between items-center cursor-pointer">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-car text-[#007aff] w-5"></i> iOSimulatorPlay (CarPlay)</span>
+                                <input type="checkbox" class="w-5 h-5 accent-[#007aff]" ${carplayModeEnabled ? 'checked' : ''} onchange="setCarPlayMode(this.checked)">
+                            </label>
+                            <p class="px-3.5 pb-3 text-xs text-gray-500">Show the full-screen iOS 7 CarPlay-style interface. You can exit it from the dashboard.</p>
                         </div>
 
                         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -3242,6 +3408,7 @@
             updateSettingsBadgeUI();
             updateClocks();
             setInterval(updateClocks, 1000);
+            setInterval(updateCarPlayClock, 1000);
         };
     </script>
 </body>
